@@ -1,0 +1,6 @@
+// Makes web/public/og.png and icon-180.png from the running site: node scripts/images.mjs [origin]
+import { chromium } from 'playwright-core'; import fs from 'node:fs'; const O = process.argv[2] || 'http://localhost:5600', b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] });
+const p = await b.newPage({ viewport: { width: 1200, height: 630 } }); await p.goto(O + '/', { waitUntil: 'networkidle' });
+await p.addStyleTag({ content: 'header.nav nav,header.nav .btn,.hero .row,.hero .sub,.hero .dn,.ban{display:none!important}header.nav{justify-content:center;grid-template-columns:1fr!important}.logo{justify-self:center!important}.hero .c{padding-top:112px!important}.hero h1{font-size:98px!important}' }); await p.waitForTimeout(3500); await p.screenshot({ path: 'web/public/og.png' });
+const i = await b.newPage({ viewport: { width: 180, height: 180 } }); await i.setContent(`<body style="margin:0;background:#0a0a0b">${fs.readFileSync('web/public/mark.svg', 'utf8').replace('<svg', '<svg width="180" height="180"')}`); await i.screenshot({ path: 'web/public/icon-180.png' });
+await Promise.race([b.close(), new Promise((r) => setTimeout(r, 3000))]); process.exit(0);

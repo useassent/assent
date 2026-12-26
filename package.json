@@ -1,0 +1,30 @@
+{
+  "name": "assent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Assent: private AI agents ask before they move money. Assent checks who decided, holds it to the owner's limits, and answers assent or dissent.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node --env-file-if-exists=.env --experimental-sqlite --no-warnings=ExperimentalWarning server/index.js",
+    "test": "node --experimental-sqlite --no-warnings=ExperimentalWarning --test test/unit.mjs test/api.mjs",
+    "test:live": "node --experimental-sqlite --no-warnings=ExperimentalWarning test/live.mjs",
+    "test:pages": "node --experimental-sqlite --no-warnings=ExperimentalWarning test/pages.mjs"
+  },
+  "engines": {
+    "node": ">=22.9"
+  },
+  "dependencies": {
+    "@phala/aci-verifier": "^0.12.0",
+    "lenis": "^1.3.32",
+    "three": "^0.188.0",
+    "viem": "^2.58.15"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter-tight": "^5.3.1",
+    "@fontsource/geist-mono": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
+  }
+}

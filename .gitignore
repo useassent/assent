@@ -1,0 +1,12 @@
+node_modules
+data
+web/dist
+.env
+# Kept off the public repository: launch material and server details
+marketing
+deploy
+logos/preview.*
+logos/make.mjs
+logos/now.svg
+logos/[abcd].svg
+scripts/kit.mjs

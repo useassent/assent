@@ -1,0 +1,10 @@
+// node test/shot.mjs <out> <width>x<height> <path> <stops: % or #id, comma separated> [reduced]
+import { chromium } from 'playwright-core'; import fs from 'node:fs';
+const [out, size, p = '/', stops = '0', mode] = process.argv.slice(2), [width, height] = size.split('x').map(Number), O = process.env.O || 'http://localhost:5601';
+fs.mkdirSync(out, { recursive: true }); const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] });
+const c = await b.newContext({ viewport: { width, height }, reducedMotion: mode === 'reduced' ? 'reduce' : 'no-preference', hasTouch: width < 700, isMobile: width < 700 }), g = await c.newPage(), bad = [];
+g.on('pageerror', (e) => bad.push('error ' + e.message)); g.on('console', (m) => m.type() === 'error' && bad.push('console ' + m.text())); g.on('response', (r) => r.status() >= 400 && bad.push(r.status() + ' ' + r.url()));
+await g.goto(O + p, { waitUntil: 'networkidle' }); await g.waitForTimeout(1900);
+for (const s of stops.split(',')) { await g.evaluate((s) => { const h = document.documentElement.scrollHeight - innerHeight, [id, k] = s.split('+'); scrollTo({ top: s.startsWith('#') ? document.querySelector(id).getBoundingClientRect().top + scrollY + (Number(k) || 0) * innerHeight : (h * s) / 100, behavior: 'instant' }); }, s); await g.waitForTimeout(1300); await g.screenshot({ path: `${out}/${width}-${p.replace(/\W+/g, '_')}-${s.replace(/\W/g, '')}.jpg`, quality: 82, type: 'jpeg' }); }
+const m = await g.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, h: document.documentElement.scrollHeight, h1: getComputedStyle(document.querySelector('h1') || document.body).fontFamily.slice(0, 30), fonts: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family + f.style[0]).join(' ') }));
+console.log(size, p, JSON.stringify(m), bad.length ? bad : 'clean'); await Promise.race([b.close(), new Promise((r) => setTimeout(r, 3000))]); process.exit(0);

@@ -1,0 +1,9 @@
+// Scrolls the landing page up and down for 50 s in a visible Chrome and counts tab crashes: node test/soak.mjs <origin> <x offset> [name] [js flags]
+import { chromium } from 'playwright-core'; const [O = 'http://localhost:5600', x = '0', name = 'full', flags = ''] = process.argv.slice(2);
+const srv = await chromium.launchServer({ channel: 'chrome', headless: false, args: [...(process.env.PLAIN ? [] : [`--window-position=${x},0`, '--window-size=900,700', '--disable-backgrounding-occluded-windows', '--disable-features=CalculateNativeWinOcclusion']), ...(flags ? ['--js-flags=' + flags] : [])] }), b = await chromium.connect(srv.wsEndpoint());
+let crashes = 0, frames = 0; const at = [], t0 = Date.now(), done = () => { console.log(name, flags, `crashes ${crashes}`, `at frame ${at.join(', ') || '-'}`, `total frames ${frames}`); try { srv.process().kill(); } catch {} setTimeout(() => process.exit(), 300); }; setTimeout(done, 50000);
+for (;;) {
+  const p = await b.newPage({ viewport: { width: +(process.env.W || 1440), height: +(process.env.H || 900) } }); let dead; const gone = new Promise((r) => (dead = r)); let n = 0; p.on('crash', () => { crashes++; at.push(n); dead(); }); await p.exposeFunction('__n', (k) => { frames += 60; n = k; });
+  if (name === 'nopace') await p.route('**/scene-*', async (r) => { const q = await r.fetch(), t = await q.text(), u = t.replace('>200||', '>-1||'); if (u === t) console.log('NO PATCH'); await r.fulfill({ response: q, body: u }); });
+  await p.goto(O + '/').catch(() => {}); await Promise.race([gone, p.evaluate(() => new Promise(() => { let n = 0; const g = () => { if (++n % 60 === 0) window.__n(n); const k = n % 560; if (k === 1) scrollTo({ top: 0, behavior: 'instant' }); scrollBy(0, k < 280 ? 26 : -26); requestAnimationFrame(g); }; g(); })).catch(() => {})]); await Promise.race([p.close().catch(() => {}), new Promise((r) => setTimeout(r, 800))]);
+}
