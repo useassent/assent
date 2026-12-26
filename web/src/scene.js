@@ -67,7 +67,7 @@ export function mount(canvas, { small, still, film }) {
         b+=ray(x+y*.10,-.16+sin(t*.11)*.05,.10+y*.07)*.85; b+=ray(x-y*.34, .30+sin(t*.09+2.)*.06,.055+y*.05)*.75;
         b+=ray(x-y*.52, .42+sin(t*.07+4.)*.05,.03+y*.04)*.5; b+=ray(x+y*.30,-.62+sin(t*.08+1.)*.05,.12+y*.08)*.28;
         b*=mix(1.,.18,smoothstep(.0,1.,y)); float vig=smoothstep(1.15,.25,length(vec2(x*.72,v.y-.62)));
-        vec3 c=vec3(.0196,.0196,.0225)+vec3(.255,.257,.262)*b*vig*k; c+=(h(gl_FragCoord.xy+fract(t))-.5)*.012; gl_FragColor=vec4(c,1.);
+        vec3 c=vec3(.0196,.0196,.0225)+vec3(.180,.182,.186)*b*vig*k; c+=(h(gl_FragCoord.xy+fract(t))-.5)*.012; gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` }));
@@ -80,7 +80,7 @@ export function mount(canvas, { small, still, film }) {
     fragmentShader: 'varying float o; void main(){ float r=length(gl_PointCoord-.5); gl_FragColor=vec4(vec3(.86),smoothstep(.5,.1,r)*o);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); dust.frustumCulled = false; scene.add(dust);
 
   let composer = null, bloom;
-  if (!small) { composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); composer.addPass(new RenderPass(scene, cam)); bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.34, 0.75, 0.72); composer.addPass(bloom); composer.addPass(new OutputPass()); }
+  if (!small) { composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); composer.addPass(new RenderPass(scene, cam)); bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.2, 0.75, 0.78); composer.addPass(bloom); composer.addPass(new OutputPass()); }
   let W = 0, H = 0, wide = true, q = small ? 1.5 : 1.6;
   const size = () => { W = film ? film.w : innerWidth; H = film ? film.h : canvas.clientHeight || innerHeight; const d = film ? 1 : Math.min(devicePixelRatio, q); renderer.setPixelRatio(d); renderer.setSize(W, H, false); composer?.setPixelRatio(d); composer?.setSize(W, H); cam.aspect = W / H; wide = cam.aspect > 1; beams.material.uniforms.a.value = cam.aspect; dust.material.uniforms.d.value = d; };
   size(); let resized = 0; addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(() => { size(); dirty = true; }, 80); });
@@ -124,7 +124,7 @@ export function mount(canvas, { small, still, film }) {
     const m = d.m || 0, eye = d.a === 'eye';
     if (eye) { cam.position.set(mouse.x * 0.5, -mouse.y * 0.4, lerp(8.6, 5.2, smooth(d.p))); cam.lookAt(0, 0, -4.6); cam.fov = wide ? 40 : 62; }
     else { const back = d.a === 'arch' ? lerp(wide ? 12 : 19, wide ? 9 : 14, m) : wide ? 9 : 14; cam.position.set(mouse.x * 0.7 + (d.a === 'arch' ? Math.sin(m * Math.PI) * 1.6 : 0), -mouse.y * 0.5 + (wide ? 0 : d.a === 'arch' ? lerp(-0.6, 0, m) : 0), back); cam.lookAt(d.a === 'arch' ? Math.sin(m * Math.PI) * 0.7 : 0, 0, 0); cam.fov = 34; }
-    cam.updateProjectionMatrix(); scene.environmentIntensity = d.gain * (eye ? 0.62 : 0.95) * (small ? 2.3 : 1);
+    cam.updateProjectionMatrix(); scene.environmentIntensity = d.gain * (eye ? 0.46 : 0.7) * (small ? 2.3 : 1);
     scene.environmentRotation.set(mouse.y * 0.5 + (eye ? d.p * 0.5 : m * 1.1), t * 0.1 + d.p * 2.2 + mouse.x * 0.9 + (wide || eye ? 0 : 0.9), eye ? t * 0.05 : 0.2);
     ball.position.x = mouse.x * 0.25; ball.position.y = -mouse.y * 0.2; scene.fog.near = eye ? 8 : 9; scene.fog.far = eye ? 21 : 24;
     beams.material.uniforms.t.value = t; beams.material.uniforms.k.value = d.beam; dust.material.uniforms.t.value = t; dust.material.uniforms.y.value = y * 0.0012;
