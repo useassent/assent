@@ -18,7 +18,7 @@ export function initAdmin() {
 const good = (p) => (process.env.ADMIN_PASSWORD ? sha(p) === sha(process.env.ADMIN_PASSWORD) : checkPassword(p, stored()));
 const isAdmin = (req) => { const t = cookies(req).assent_admin, e = t && sessions.get(sha(t)); return !!e && e > Date.now(); };
 
-export const SITE = { ca: '', ticker: 'ASSENT', x: 'https://x.com/assentxyz', github: '', telegram: '', email: '', buyUrl: '', chartUrl: '', tokenNote: '', banner: '', bannerUrl: '' };
+export const SITE = { ca: '', ticker: 'ASSENT', x: 'https://x.com/assentxyz', github: 'https://github.com/useassent/assent', telegram: '', email: '', buyUrl: '', chartUrl: '', tokenNote: '', banner: '', bannerUrl: '' };
 const LINKS = ['x', 'github', 'telegram', 'buyUrl', 'chartUrl', 'bannerUrl'];
 export const site = () => ({ ...SITE, ...getSetting('site', {}) });
 /** Accepts a full https link, or a bare handle for X and GitHub. */
